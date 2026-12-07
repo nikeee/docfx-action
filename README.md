@@ -10,28 +10,33 @@ A GitHub action to run [DocFX](https://dotnet.github.io/docfx/) and generate a d
 ## Usage
 ```yaml
 jobs:
-  hello_world_job:
+  docs:
     runs-on: ubuntu-latest
-    name: A job to say hello
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     # ...
-    - uses: nikeee/docfx-action@v1.0.0
+    - uses: nikeee/docfx-action@v2
       name: Build Documentation
       with:
         args: path/to/your/docfx.json
 
     # Publish generated site using GitHub Pages
-    - uses: maxheld83/ghpages@master
-      name: Publish Documentation on GitHub Pages
-      env:
-        BUILD_DIR: _site # docfx's default output directory is _site
-        GH_PAT: ${{ secrets.GH_PAT }} # See https://github.com/maxheld83/ghpages
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: path/to/your/_site # docfx's default output directory is _site, next to docfx.json
+    - uses: actions/deploy-pages@v5
+      id: deployment
 ```
 
 In general, to run `docfx <something>`, you can use:
 ```yaml
-    - uses: nikeee/docfx-action@v1.0.0
+    - uses: nikeee/docfx-action@v2
       with:
         args: <something>
 ```
